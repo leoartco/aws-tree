@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS — Complete Service Tree</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07090f;--bg2:#0d1117;--surface:#111827;--border:#1f2937;--border2:#374151;
+  --text:#f1f5f9;--muted:#6b7280;--muted2:#9ca3af;
+  --c1:#f59e0b;--c2:#38bdf8;--c3:#818cf8;--c4:#34d399;--c5:#f87171;
+  --c6:#fb923c;--c7:#a78bfa;--c8:#4ade80;--c9:#60a5fa;--c10:#f472b6;
+  --c11:#facc15;--c12:#94a3b8;--c13:#fb7185;--c14:#2dd4bf;--c15:#e879f9;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(245,158,11,0.06),transparent),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(56,189,248,0.04),transparent);pointer-events:none;z-index:0;}
+.header{position:relative;z-index:2;background:linear-gradient(180deg,rgba(245,158,11,0.08) 0%,transparent 100%);border-bottom:1px solid var(--border);padding:40px 32px 32px;text-align:center;}
+.header-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--c1);text-transform:uppercase;margin-bottom:12px;}
+.header h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(42px,7vw,80px);letter-spacing:3px;color:#fff;line-height:1;}
+.header h1 em{color:var(--c1);font-style:normal;}
+.header-sub{margin-top:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:1px;}
+.stats-bar{display:flex;justify-content:center;gap:32px;margin-top:20px;flex-wrap:wrap;}
+.stat{text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--c1);letter-spacing:1px;}
+.stat-label{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'IBM Plex Mono',monospace;}
+.search-bar{position:sticky;top:0;z-index:100;background:rgba(7,9,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:14px 32px;display:flex;align-items:center;gap:12px;}
+.search-icon{color:var(--muted);font-size:16px;}
+.search-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:14px;}
+.search-input::placeholder{color:var(--muted);}
+.search-hint{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:1px;}
+.main{position:relative;z-index:1;max-width:1600px;margin:0 auto;padding:32px 24px 80px;}
+.root-wrapper{display:flex;flex-direction:column;align-items:center;}
+.root-node{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;padding:18px 56px;border-radius:3px;box-shadow:0 0 60px rgba(245,158,11,0.35),0 0 120px rgba(245,158,11,0.1);position:relative;}
+.root-node::after{content:'200+ ACTIVE SERVICES';position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--c1);white-space:nowrap;}
+.vline{width:2px;background:linear-gradient(var(--c1),var(--border));}
+.section-divider{display:flex;align-items:center;gap:16px;margin:44px 0 20px;}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-divider-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;white-space:nowrap;}
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.pillar{border-radius:6px;border:1px solid var(--border);background:var(--surface);overflow:hidden;transition:border-color 0.2s,box-shadow 0.2s;}
+.pillar:hover{border-color:var(--border2);box-shadow:0 4px 24px rgba(0,0,0,0.4);}
+.pillar.hidden{display:none;}
+.pillar-header{padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.pillar-header:hover{background:rgba(255,255,255,0.03);}
+.pillar-icon{font-size:20px;width:32px;text-align:center;flex-shrink:0;}
+.pillar-title{flex:1;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:12px;letter-spacing:0.5px;text-transform:uppercase;}
+.pillar-count{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);background:rgba(255,255,255,0.05);padding:2px 7px;border-radius:2px;}
+.pillar-toggle{font-size:12px;color:var(--muted);transition:transform 0.2s;}
+.pillar.collapsed .pillar-toggle{transform:rotate(-90deg);}
+.pillar-body{padding:10px;display:flex;flex-direction:column;gap:5px;}
+.pillar.collapsed .pillar-body{display:none;}
+.svc{padding:8px 10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.05);border-radius:4px;cursor:default;transition:all 0.15s;}
+.svc:hover{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.1);transform:translateX(2px);}
+.svc.highlight{background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.3);}
+.svc-top{display:flex;align-items:center;gap:6px;}
+.svc-name{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:#fff;flex:1;}
+.svc-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:1px 5px;border-radius:2px;letter-spacing:0.5px;text-transform:uppercase;flex-shrink:0;}
+.svc-desc{font-size:11px;color:var(--muted2);margin-top:3px;line-height:1.4;}
+.exam-badge{font-size:9px;color:var(--c1);border:1px solid rgba(245,158,11,0.3);padding:1px 5px;border-radius:2px;font-family:'IBM Plex Mono',monospace;}
+.foundation-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.found-card{border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--surface);}
+.found-header{padding:12px 16px;border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.found-body{padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
+.found-item{font-size:12px;color:var(--muted2);display:flex;gap:8px;}
+.found-item::before{content:'›';color:var(--c15);font-weight:700;}
+.no-results{text-align:center;padding:48px;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:13px;display:none;}
+.legend{margin-top:48px;padding:20px;border:1px solid var(--border);border-radius:6px;background:var(--surface);}
+.legend-title{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.legend-grid{display:flex;gap:12px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted2);font-family:'IBM Plex Mono',monospace;}
+.ldot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+@media(max-width:768px){.pillars-grid{grid-template-columns:1fr;}.foundation-grid{grid-template-columns:1fr;}.stats-bar{gap:20px;}}
+.p-compute .pillar-header{border-left:3px solid var(--c1);}
+.p-storage .pillar-header{border-left:3px solid var(--c2);}
+.p-network .pillar-header{border-left:3px solid var(--c3);}
+.p-database .pillar-header{border-left:3px solid var(--c4);}
+.p-security .pillar-header{border-left:3px solid var(--c5);}
+.p-analytics .pillar-header{border-left:3px solid var(--c6);}
+.p-ai .pillar-header{border-left:3px solid var(--c7);}
+.p-integration .pillar-header{border-left:3px solid var(--c8);}
+.p-devops .pillar-header{border-left:3px solid var(--c9);}
+.p-migration .pillar-header{border-left:3px solid var(--c10);}
+.p-iot .pillar-header{border-left:3px solid var(--c11);}
+.p-business .pillar-header{border-left:3px solid var(--c12);}
+.p-mgmt .pillar-header{border-left:3px solid var(--c13);}
+.p-cost .pillar-header{border-left:3px solid var(--c14);}
+.p-compute .pillar-title{color:var(--c1);}
+.p-storage .pillar-title{color:var(--c2);}
+.p-network .pillar-title{color:var(--c3);}
+.p-database .pillar-title{color:var(--c4);}
+.p-security .pillar-title{color:var(--c5);}
+.p-analytics .pillar-title{color:var(--c6);}
+.p-ai .pillar-title{color:var(--c7);}
+.p-integration .pillar-title{color:var(--c8);}
+.p-devops .pillar-title{color:var(--c9);}
+.p-migration .pillar-title{color:var(--c10);}
+.p-iot .pillar-title{color:var(--c11);}
+.p-business .pillar-title{color:var(--c12);}
+.p-mgmt .pillar-title{color:var(--c13);}
+.p-cost .pillar-title{color:var(--c14);}
+.watermark{position:fixed;bottom:18px;right:22px;z-index:9999;display:flex;align-items:center;gap:8px;background:rgba(7,9,15,0.82);border:1px solid rgba(245,158,11,0.25);backdrop-filter:blur(10px);padding:8px 14px;border-radius:4px;text-decoration:none;transition:all 0.2s;}.watermark:hover{border-color:rgba(245,158,11,0.6);background:rgba(7,9,15,0.95);}.watermark-icon{font-size:14px;}.watermark-text{display:flex;flex-direction:column;line-height:1.2;}.watermark-name{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;color:#fff;letter-spacing:0.5px;}.watermark-url{font-family:"IBM Plex Mono",monospace;font-size:9px;color:#f59e0b;letter-spacing:0.5px;}
+.lang-switcher{position:fixed;top:18px;right:22px;z-index:9999;display:flex;align-items:center;gap:6px;background:rgba(7,9,15,0.85);border:1px solid rgba(245,158,11,0.25);backdrop-filter:blur(10px);padding:6px 8px;border-radius:4px;}.lang-btn{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:1px;padding:4px 10px;border-radius:3px;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s;}.lang-btn.active{background:rgba(245,158,11,0.9);color:#000;}.lang-btn.inactive{background:transparent;color:var(--muted);border:1px solid var(--border2);}.lang-btn.inactive:hover{border-color:rgba(245,158,11,0.4);color:#fff;}.lang-divider{color:var(--border2);font-size:12px;}
+.lang-switcher{position:fixed;top:18px;right:22px;z-index:9999;display:flex;align-items:center;gap:6px;background:rgba(7,9,15,0.85);border:1px solid rgba(245,158,11,0.25);backdrop-filter:blur(10px);padding:6px 8px;border-radius:4px;}.lang-btn{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;padding:4px 10px;border-radius:3px;cursor:pointer;border:none;text-decoration:none;transition:all 0.2s;display:inline-block;}.lang-btn.active{background:rgba(245,158,11,0.9);color:#000;}.lang-btn.inactive{background:transparent;color:#6b7280;border:1px solid #374151;}.lang-btn.inactive:hover{border-color:rgba(245,158,11,0.4);color:#fff;}.lang-divider{color:#374151;font-size:14px;font-weight:300;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-eyebrow">AWS Solutions Architect — Complete Reference</div>
+  <h1>AMAZON<br><em>WEB SERVICES</em></h1>
+  <p class="header-sub">// complete service tree — 14 pillars</p>
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">14</div><div class="stat-label">Pillars</div></div>
+    <div class="stat"><div class="stat-num">100+</div><div class="stat-label">Services</div></div>
+    <div class="stat"><div class="stat-num">34+</div><div class="stat-label">Regions</div></div>
+    <div class="stat"><div class="stat-num">400+</div><div class="stat-label">Edge Locations</div></div>
+  </div>
+</div>
+<div class="search-bar">
+  <span class="search-icon">⌕</span>
+  <input class="search-input" type="text" placeholder="Search a service... e.g. S3, Lambda, RDS" id="searchInput" autocomplete="off">
+  <span class="search-hint" id="searchHint">SEARCH</span>
+</div>
+<div class="main">
+  <div class="root-wrapper">
+    <div class="root-node">☁ AWS CLOUD</div>
+    <div class="vline" style="height:52px;"></div>
+  </div>
+  <div class="pillars-grid" id="pillarsGrid">
+
+    <!-- 1. COMPUTE -->
+    <div class="pillar p-compute">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">⚡</span><span class="pillar-title">Compute</span><span class="pillar-count">10</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="ec2 elastic compute cloud virtual machine vm instance server">
+          <div class="svc-top"><span class="svc-name">EC2</span><span class="svc-tag" style="background:rgba(52,211,153,0.15);color:#34d399">VM</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Full virtual machines with complete OS control and flexibility</div>
+        </div>
+        <div class="svc" data-name="lambda function serverless event trigger pay invocation">
+          <div class="svc-top"><span class="svc-name">Lambda</span><span class="svc-tag" style="background:rgba(245,158,11,0.15);color:#f59e0b">Serverless</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Event-driven functions, scales to zero, pay per invocation</div>
+        </div>
+        <div class="svc" data-name="ecs elastic container service docker orchestration aws">
+          <div class="svc-top"><span class="svc-name">ECS</span><span class="svc-tag" style="background:rgba(129,140,248,0.15);color:#818cf8">Container</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">AWS-native Docker container orchestration service</div>
+        </div>
+        <div class="svc" data-name="eks kubernetes k8s managed cluster">
+          <div class="svc-top"><span class="svc-name">EKS</span><span class="svc-tag" style="background:rgba(129,140,248,0.15);color:#818cf8">Kubernetes</span></div>
+          <div class="svc-desc">Fully managed Kubernetes, 100% upstream compatible</div>
+        </div>
+        <div class="svc" data-name="fargate serverless container no server">
+          <div class="svc-top"><span class="svc-name">Fargate</span><span class="svc-tag" style="background:rgba(245,158,11,0.15);color:#f59e0b">Serverless</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Run containers without managing the underlying servers</div>
+        </div>
+        <div class="svc" data-name="elastic beanstalk deploy app platform paas managed">
+          <div class="svc-top"><span class="svc-name">Elastic Beanstalk</span><span class="svc-tag" style="background:rgba(96,165,250,0.15);color:#60a5fa">Managed</span></div>
+          <div class="svc-desc">Auto-deploy web apps on EC2 without managing infrastructure</div>
+        </div>
+        <div class="svc" data-name="batch processing jobs massive workload scheduled compute">
+          <div class="svc-top"><span class="svc-name">AWS Batch</span></div>
+          <div class="svc-desc">Run large-scale batch computing jobs, fully managed</div>
+        </div>
+        <div class="svc" data-name="lightsail vps simple small app fixed price">
+          <div class="svc-top"><span class="svc-name">Lightsail</span></div>
+          <div class="svc-desc">Simplified VPS at a fixed price, ideal for small applications</div>
+        </div>
+        <div class="svc" data-name="outposts datacenter physical on-premise bare metal hardware">
+          <div class="svc-top"><span class="svc-name">Outposts</span><span class="svc-tag" style="background:rgba(236,72,153,0.15);color:#ec4899">Bare Metal</span></div>
+          <div class="svc-desc">AWS physical hardware installed inside your own datacenter</div>
+        </div>
+        <div class="svc" data-name="app runner deploy web application simple fast no config">
+          <div class="svc-top"><span class="svc-name">App Runner</span></div>
+          <div class="svc-desc">Deploy web apps from code or container with zero configuration</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. STORAGE -->
+    <div class="pillar p-storage">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">💾</span><span class="pillar-title">Storage</span><span class="pillar-count">7</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="s3 simple storage service object file bucket unlimited">
+          <div class="svc-top"><span class="svc-name">S3</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Unlimited object storage, 11 nines durability, industry standard</div>
+        </div>
+        <div class="svc" data-name="ebs elastic block store disk volume ssd hdd ec2">
+          <div class="svc-top"><span class="svc-name">EBS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Persistent SSD/HDD block storage attached to EC2 instances</div>
+        </div>
+        <div class="svc" data-name="efs elastic file system shared nfs network">
+          <div class="svc-top"><span class="svc-name">EFS</span></div>
+          <div class="svc-desc">Shared file system mountable across multiple EC2 instances</div>
+        </div>
+        <div class="svc" data-name="glacier archive cold storage backup long term cheap">
+          <div class="svc-top"><span class="svc-name">S3 Glacier</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Long-term archival storage, very cheap, retrieval takes hours</div>
+        </div>
+        <div class="svc" data-name="storage gateway hybrid on-premise cloud bridge">
+          <div class="svc-top"><span class="svc-name">Storage Gateway</span></div>
+          <div class="svc-desc">Bridge between your on-premise datacenter and cloud storage</div>
+        </div>
+        <div class="svc" data-name="snow snowball snowmobile physical migration offline petabyte">
+          <div class="svc-top"><span class="svc-name">Snow Family</span></div>
+          <div class="svc-desc">Physical devices to migrate petabytes of data offline</div>
+        </div>
+        <div class="svc" data-name="fsx windows lustre netapp openzfs file system managed">
+          <div class="svc-top"><span class="svc-name">FSx</span></div>
+          <div class="svc-desc">Managed file systems: Windows, Lustre, NetApp, OpenZFS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. NETWORKING -->
+    <div class="pillar p-network">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🌐</span><span class="pillar-title">Networking & CDN</span><span class="pillar-count">10</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="vpc virtual private cloud network private subnet nacl firewall">
+          <div class="svc-top"><span class="svc-name">VPC</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Your isolated private network in AWS with subnets, NACLs and security groups</div>
+        </div>
+        <div class="svc" data-name="route 53 dns domain name resolution health check routing">
+          <div class="svc-top"><span class="svc-name">Route 53</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Global DNS with intelligent routing policies and health checks</div>
+        </div>
+        <div class="svc" data-name="cloudfront cdn content delivery network cache edge location">
+          <div class="svc-top"><span class="svc-name">CloudFront</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Global CDN with 400+ edge locations for low latency worldwide</div>
+        </div>
+        <div class="svc" data-name="api gateway rest websocket http api endpoint create manage">
+          <div class="svc-top"><span class="svc-name">API Gateway</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Create and manage REST, HTTP and WebSocket APIs at any scale</div>
+        </div>
+        <div class="svc" data-name="alb nlb elb load balancer elastic traffic distribute layer">
+          <div class="svc-top"><span class="svc-name">Elastic Load Balancer</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">ALB (layer 7), NLB (layer 4), GLB — distribute incoming traffic</div>
+        </div>
+        <div class="svc" data-name="direct connect dedicated line fiber private connection datacenter">
+          <div class="svc-top"><span class="svc-name">Direct Connect</span></div>
+          <div class="svc-desc">Dedicated fiber line between your datacenter and AWS</div>
+        </div>
+        <div class="svc" data-name="vpn tunnel encrypted site-to-site client remote">
+          <div class="svc-top"><span class="svc-name">VPN (Site-to-Site / Client)</span></div>
+          <div class="svc-desc">Encrypted tunnel between your on-prem network and AWS VPC</div>
+        </div>
+        <div class="svc" data-name="transit gateway hub network multiple vpc connect">
+          <div class="svc-top"><span class="svc-name">Transit Gateway</span></div>
+          <div class="svc-desc">Central hub to connect multiple VPCs and on-premise networks</div>
+        </div>
+        <div class="svc" data-name="global accelerator performance latency worldwide backbone anycast">
+          <div class="svc-top"><span class="svc-name">Global Accelerator</span></div>
+          <div class="svc-desc">Improves global performance using the AWS private backbone network</div>
+        </div>
+        <div class="svc" data-name="privatelink vpc endpoint private service no internet">
+          <div class="svc-top"><span class="svc-name">PrivateLink</span></div>
+          <div class="svc-desc">Access AWS services privately without going through the public internet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. DATABASES -->
+    <div class="pillar p-database">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🗄️</span><span class="pillar-title">Databases</span><span class="pillar-count">10</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="rds relational mysql postgresql mariadb oracle sql server managed">
+          <div class="svc-top"><span class="svc-name">RDS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Managed relational DBs: MySQL, PostgreSQL, Oracle, SQL Server</div>
+        </div>
+        <div class="svc" data-name="aurora mysql postgresql amazon fast performance serverless">
+          <div class="svc-top"><span class="svc-name">Aurora</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">AWS-built MySQL/PostgreSQL, 5x faster, optional serverless mode</div>
+        </div>
+        <div class="svc" data-name="dynamodb nosql key value serverless millisecond latency">
+          <div class="svc-top"><span class="svc-name">DynamoDB</span><span class="svc-tag" style="background:rgba(245,158,11,0.15);color:#f59e0b">Serverless</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Serverless key-value NoSQL DB with microsecond latency at any scale</div>
+        </div>
+        <div class="svc" data-name="elasticache redis memcached cache in-memory performance">
+          <div class="svc-top"><span class="svc-name">ElastiCache</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Managed in-memory cache layer: Redis or Memcached</div>
+        </div>
+        <div class="svc" data-name="redshift data warehouse analytics columnar petabyte">
+          <div class="svc-top"><span class="svc-name">Redshift</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Petabyte-scale data warehouse for massive analytics workloads</div>
+        </div>
+        <div class="svc" data-name="neptune graph database social network relationships">
+          <div class="svc-top"><span class="svc-name">Neptune</span></div>
+          <div class="svc-desc">Graph database for social networks and complex relationship data</div>
+        </div>
+        <div class="svc" data-name="documentdb mongodb documents json nosql compatible">
+          <div class="svc-top"><span class="svc-name">DocumentDB</span></div>
+          <div class="svc-desc">Document database fully compatible with MongoDB</div>
+        </div>
+        <div class="svc" data-name="keyspaces cassandra wide column serverless managed">
+          <div class="svc-top"><span class="svc-name">Keyspaces</span></div>
+          <div class="svc-desc">Managed serverless Cassandra-compatible wide-column database</div>
+        </div>
+        <div class="svc" data-name="timestream time series iot metrics temporal">
+          <div class="svc-top"><span class="svc-name">Timestream</span></div>
+          <div class="svc-desc">Purpose-built time series DB for IoT and operational metrics</div>
+        </div>
+        <div class="svc" data-name="rds proxy connection pool lambda database overload">
+          <div class="svc-top"><span class="svc-name">RDS Proxy</span></div>
+          <div class="svc-desc">Connection pooler between Lambda and RDS, prevents DB overload</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. SECURITY -->
+    <div class="pillar p-security">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🔒</span><span class="pillar-title">Security & IAM</span><span class="pillar-count">12</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="iam user role policy permission identity access management">
+          <div class="svc-top"><span class="svc-name">IAM</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Users, groups, roles and policies — the core of AWS access control</div>
+        </div>
+        <div class="svc" data-name="cognito login register user authentication oauth mfa">
+          <div class="svc-top"><span class="svc-name">Cognito</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">User auth for apps: sign-up, sign-in, OAuth, social login, MFA</div>
+        </div>
+        <div class="svc" data-name="kms key management encryption decrypt encrypt">
+          <div class="svc-top"><span class="svc-name">KMS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Manage encryption keys used across all AWS services</div>
+        </div>
+        <div class="svc" data-name="secrets manager password api key secret rotation store">
+          <div class="svc-top"><span class="svc-name">Secrets Manager</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Store and auto-rotate passwords, API keys and credentials securely</div>
+        </div>
+        <div class="svc" data-name="waf web application firewall sql injection xss bot attack">
+          <div class="svc-top"><span class="svc-name">WAF</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Web Application Firewall against SQL injection, XSS and bot attacks</div>
+        </div>
+        <div class="svc" data-name="shield ddos attack denial service protection">
+          <div class="svc-top"><span class="svc-name">Shield</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">DDoS protection (Standard free, Advanced with 24/7 DRT response)</div>
+        </div>
+        <div class="svc" data-name="guardduty threat detection ml intelligent monitoring log">
+          <div class="svc-top"><span class="svc-name">GuardDuty</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Intelligent threat detection using ML on logs and network traffic</div>
+        </div>
+        <div class="svc" data-name="cloudtrail audit log activity history record api calls">
+          <div class="svc-top"><span class="svc-name">CloudTrail</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Complete history of every API action performed in your AWS account</div>
+        </div>
+        <div class="svc" data-name="security hub posture central findings compliance check">
+          <div class="svc-top"><span class="svc-name">Security Hub</span></div>
+          <div class="svc-desc">Centralized security posture and compliance view across your account</div>
+        </div>
+        <div class="svc" data-name="inspector vulnerability scan ec2 container image">
+          <div class="svc-top"><span class="svc-name">Inspector</span></div>
+          <div class="svc-desc">Automated vulnerability scanning for EC2 and container images</div>
+        </div>
+        <div class="svc" data-name="macie sensitive data s3 pii privacy machine learning">
+          <div class="svc-top"><span class="svc-name">Macie</span></div>
+          <div class="svc-desc">Automatically discover sensitive data (PII) stored in S3 using ML</div>
+        </div>
+        <div class="svc" data-name="acm certificate manager ssl tls https certificate free">
+          <div class="svc-top"><span class="svc-name">ACM (Certificate Manager)</span></div>
+          <div class="svc-desc">Provision and manage free SSL/TLS certificates for HTTPS</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. ANALYTICS -->
+    <div class="pillar p-analytics">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">📊</span><span class="pillar-title">Analytics & Big Data</span><span class="pillar-count">9</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="kinesis streaming real time data stream ingest firehose">
+          <div class="svc-top"><span class="svc-name">Kinesis</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Real-time data streaming: Data Streams, Firehose, Data Analytics</div>
+        </div>
+        <div class="svc" data-name="athena sql query s3 serverless pay per query scan">
+          <div class="svc-top"><span class="svc-name">Athena</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Run SQL queries directly on S3 files, serverless, pay per query</div>
+        </div>
+        <div class="svc" data-name="glue etl extract transform load pipeline catalog serverless">
+          <div class="svc-top"><span class="svc-name">AWS Glue</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Serverless ETL: extract, transform and load data between services</div>
+        </div>
+        <div class="svc" data-name="emr hadoop spark hbase big data cluster processing">
+          <div class="svc-top"><span class="svc-name">EMR</span></div>
+          <div class="svc-desc">Managed Hadoop, Spark and HBase clusters for massive big data</div>
+        </div>
+        <div class="svc" data-name="quicksight dashboard visualization business intelligence bi">
+          <div class="svc-top"><span class="svc-name">QuickSight</span></div>
+          <div class="svc-desc">Serverless BI tool for building interactive dashboards</div>
+        </div>
+        <div class="svc" data-name="opensearch elasticsearch search text log analysis">
+          <div class="svc-top"><span class="svc-name">OpenSearch Service</span></div>
+          <div class="svc-desc">Managed Elasticsearch for full-text search and log analysis</div>
+        </div>
+        <div class="svc" data-name="lake formation data lake governance security s3">
+          <div class="svc-top"><span class="svc-name">Lake Formation</span></div>
+          <div class="svc-desc">Build and govern secure, centralized data lakes on top of S3</div>
+        </div>
+        <div class="svc" data-name="msk kafka streaming events apache managed">
+          <div class="svc-top"><span class="svc-name">MSK (Kafka)</span></div>
+          <div class="svc-desc">Managed Apache Kafka for high-throughput event streaming</div>
+        </div>
+        <div class="svc" data-name="data exchange marketplace dataset third party buy sell">
+          <div class="svc-top"><span class="svc-name">Data Exchange</span></div>
+          <div class="svc-desc">Marketplace to subscribe to and publish third-party datasets</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. AI / ML -->
+    <div class="pillar p-ai">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🤖</span><span class="pillar-title">AI & Machine Learning</span><span class="pillar-count">10</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="sagemaker train model machine learning mlops deploy pipeline">
+          <div class="svc-top"><span class="svc-name">SageMaker</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">End-to-end ML platform: build, train, evaluate and deploy models</div>
+        </div>
+        <div class="svc" data-name="bedrock llm language model claude llama titan generative ai api">
+          <div class="svc-top"><span class="svc-name">Bedrock</span></div>
+          <div class="svc-desc">Access foundation LLMs (Claude, Llama, Titan) via API, no infra</div>
+        </div>
+        <div class="svc" data-name="rekognition image vision recognition face object label video">
+          <div class="svc-top"><span class="svc-name">Rekognition</span></div>
+          <div class="svc-desc">Image and video analysis: faces, objects, text, content moderation</div>
+        </div>
+        <div class="svc" data-name="polly text speech tts voice audio synthesis natural">
+          <div class="svc-top"><span class="svc-name">Polly</span></div>
+          <div class="svc-desc">Converts text into natural-sounding speech across many languages</div>
+        </div>
+        <div class="svc" data-name="transcribe speech text recognition audio voice stt">
+          <div class="svc-top"><span class="svc-name">Transcribe</span></div>
+          <div class="svc-desc">Automatic speech-to-text transcription from audio and video</div>
+        </div>
+        <div class="svc" data-name="translate language translation automatic text neural">
+          <div class="svc-top"><span class="svc-name">Translate</span></div>
+          <div class="svc-desc">Neural machine translation between dozens of languages</div>
+        </div>
+        <div class="svc" data-name="comprehend nlp sentiment entity topic text analysis natural">
+          <div class="svc-top"><span class="svc-name">Comprehend</span></div>
+          <div class="svc-desc">NLP: sentiment analysis, entity extraction and topic detection</div>
+        </div>
+        <div class="svc" data-name="lex chatbot conversational voice text bot alexa">
+          <div class="svc-top"><span class="svc-name">Lex</span></div>
+          <div class="svc-desc">Build conversational chatbots with voice and text (powers Alexa)</div>
+        </div>
+        <div class="svc" data-name="textract ocr document form extraction pdf table data">
+          <div class="svc-top"><span class="svc-name">Textract</span></div>
+          <div class="svc-desc">Advanced OCR: extract text, tables and forms from documents and PDFs</div>
+        </div>
+        <div class="svc" data-name="forecast prediction time series demand inventory sales">
+          <div class="svc-top"><span class="svc-name">Forecast</span></div>
+          <div class="svc-desc">Time-series forecasting for demand, inventory and sales predictions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. INTEGRATION -->
+    <div class="pillar p-integration">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🔄</span><span class="pillar-title">Integration & Messaging</span><span class="pillar-count">7</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="sqs queue message async decoupling microservices">
+          <div class="svc-top"><span class="svc-name">SQS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Async message queue to decouple and buffer microservices</div>
+        </div>
+        <div class="svc" data-name="sns notification pub sub topic publish subscribe push">
+          <div class="svc-top"><span class="svc-name">SNS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Pub/sub push notifications: email, SMS, Lambda, SQS fan-out</div>
+        </div>
+        <div class="svc" data-name="eventbridge bus events event driven serverless rule">
+          <div class="svc-top"><span class="svc-name">EventBridge</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Serverless event bus for building event-driven architectures</div>
+        </div>
+        <div class="svc" data-name="step functions orchestration workflow state machine visual flow">
+          <div class="svc-top"><span class="svc-name">Step Functions</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Visual workflow orchestration between AWS services with state machines</div>
+        </div>
+        <div class="svc" data-name="ses email send bulk transactional marketing smtp">
+          <div class="svc-top"><span class="svc-name">SES</span></div>
+          <div class="svc-desc">Bulk transactional and marketing email delivery service</div>
+        </div>
+        <div class="svc" data-name="appflow integration salesforce slack saas data no-code">
+          <div class="svc-top"><span class="svc-name">AppFlow</span></div>
+          <div class="svc-desc">No-code SaaS integrations: Salesforce, Slack, SAP, and more</div>
+        </div>
+        <div class="svc" data-name="mq activemq rabbitmq message broker jms migrate">
+          <div class="svc-top"><span class="svc-name">Amazon MQ</span></div>
+          <div class="svc-desc">Managed ActiveMQ and RabbitMQ for migrating existing brokers</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. DEVOPS -->
+    <div class="pillar p-devops">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🚀</span><span class="pillar-title">DevOps & CI/CD</span><span class="pillar-count">8</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="codepipeline pipeline cicd deploy continuous delivery orchestrate">
+          <div class="svc-top"><span class="svc-name">CodePipeline</span></div>
+          <div class="svc-desc">Orchestrate end-to-end CI/CD pipelines for software releases</div>
+        </div>
+        <div class="svc" data-name="codebuild build compile test artifact continuous integration">
+          <div class="svc-top"><span class="svc-name">CodeBuild</span></div>
+          <div class="svc-desc">Compile and test code in the cloud, no build servers needed</div>
+        </div>
+        <div class="svc" data-name="codedeploy deploy ec2 lambda ecs rolling blue green">
+          <div class="svc-top"><span class="svc-name">CodeDeploy</span></div>
+          <div class="svc-desc">Automated deployments to EC2, Lambda, ECS with rolling/blue-green</div>
+        </div>
+        <div class="svc" data-name="codecommit git repository source code private version control">
+          <div class="svc-top"><span class="svc-name">CodeCommit</span></div>
+          <div class="svc-desc">Private managed Git repositories hosted and scaled by AWS</div>
+        </div>
+        <div class="svc" data-name="cloudformation infrastructure code iac template yaml json">
+          <div class="svc-top"><span class="svc-name">CloudFormation</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Infrastructure as Code (IaC) using declarative YAML/JSON templates</div>
+        </div>
+        <div class="svc" data-name="cdk cloud development kit typescript python java infrastructure">
+          <div class="svc-top"><span class="svc-name">CDK</span></div>
+          <div class="svc-desc">Define AWS infrastructure using real languages: TypeScript, Python, Java</div>
+        </div>
+        <div class="svc" data-name="ecr elastic container registry docker image repository private">
+          <div class="svc-top"><span class="svc-name">ECR</span></div>
+          <div class="svc-desc">Private Docker image registry integrated with ECS and EKS</div>
+        </div>
+        <div class="svc" data-name="systems manager ssm patch configuration remote agent fleet ec2">
+          <div class="svc-top"><span class="svc-name">Systems Manager (SSM)</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Manage EC2 fleet: patching, config, remote access without SSH</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. MIGRATION -->
+    <div class="pillar p-migration">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🚛</span><span class="pillar-title">Migration & Transfer</span><span class="pillar-count">6</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="dms database migration service migrate minimal downtime">
+          <div class="svc-top"><span class="svc-name">DMS</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Migrate databases to AWS with minimal downtime, homo and heterogeneous</div>
+        </div>
+        <div class="svc" data-name="migration hub track progress dashboard centralized">
+          <div class="svc-top"><span class="svc-name">Migration Hub</span></div>
+          <div class="svc-desc">Central dashboard to track migration progress across all tools</div>
+        </div>
+        <div class="svc" data-name="application discovery server inventory dependency map">
+          <div class="svc-top"><span class="svc-name">Application Discovery</span></div>
+          <div class="svc-desc">Inventory your on-premise servers and dependencies before migrating</div>
+        </div>
+        <div class="svc" data-name="application migration mgn lift shift vmware replication ec2">
+          <div class="svc-top"><span class="svc-name">Application Migration (MGN)</span></div>
+          <div class="svc-desc">Automated lift-and-shift of physical and VMware servers to EC2</div>
+        </div>
+        <div class="svc" data-name="datasync transfer data s3 efs nfs smb fast secure">
+          <div class="svc-top"><span class="svc-name">DataSync</span></div>
+          <div class="svc-desc">Fast, secure data transfer between on-premise storage and AWS</div>
+        </div>
+        <div class="svc" data-name="snow snowball snowcone snowmobile physical offline petabyte">
+          <div class="svc-top"><span class="svc-name">Snow Family</span></div>
+          <div class="svc-desc">Physical appliances to move petabytes without depending on internet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. IOT -->
+    <div class="pillar p-iot">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">📡</span><span class="pillar-title">IoT</span><span class="pillar-count">5</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="iot core device connect mqtt protocol sensor million">
+          <div class="svc-top"><span class="svc-name">IoT Core</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Connect millions of IoT devices to AWS via MQTT/HTTP securely</div>
+        </div>
+        <div class="svc" data-name="greengrass edge local lambda device offline ml">
+          <div class="svc-top"><span class="svc-name">Greengrass</span></div>
+          <div class="svc-desc">Run Lambda and ML inference on edge devices without constant connectivity</div>
+        </div>
+        <div class="svc" data-name="iot analytics data sensor pipeline process clean">
+          <div class="svc-top"><span class="svc-name">IoT Analytics</span></div>
+          <div class="svc-desc">IoT data pipeline: clean, process and analyze sensor data at scale</div>
+        </div>
+        <div class="svc" data-name="iot events alert rule event detection real time condition">
+          <div class="svc-top"><span class="svc-name">IoT Events</span></div>
+          <div class="svc-desc">Detect events and conditions in real-time IoT data streams</div>
+        </div>
+        <div class="svc" data-name="iot sitewise industrial factory plant equipment opc-ua">
+          <div class="svc-top"><span class="svc-name">IoT SiteWise</span></div>
+          <div class="svc-desc">Collect and analyze industrial equipment data from factories and plants</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. BUSINESS -->
+    <div class="pillar p-business">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">💼</span><span class="pillar-title">Business Applications</span><span class="pillar-count">6</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="connect call center contact center customer service phone">
+          <div class="svc-top"><span class="svc-name">Connect</span></div>
+          <div class="svc-desc">Cloud-based contact center, serverless, pay per minute of use</div>
+        </div>
+        <div class="svc" data-name="workspaces virtual desktop vdi remote windows linux employee">
+          <div class="svc-top"><span class="svc-name">WorkSpaces</span></div>
+          <div class="svc-desc">Windows/Linux cloud virtual desktops for remote employees</div>
+        </div>
+        <div class="svc" data-name="workmail email corporate calendar managed enterprise">
+          <div class="svc-top"><span class="svc-name">WorkMail</span></div>
+          <div class="svc-desc">Managed corporate email and calendar service from AWS</div>
+        </div>
+        <div class="svc" data-name="chime video call meeting communication collaboration sdk">
+          <div class="svc-top"><span class="svc-name">Chime</span></div>
+          <div class="svc-desc">Video meetings and real-time communication, plus SDK for app builders</div>
+        </div>
+        <div class="svc" data-name="pinpoint marketing push email sms campaign multichannel">
+          <div class="svc-top"><span class="svc-name">Pinpoint</span></div>
+          <div class="svc-desc">Multi-channel marketing campaigns: email, SMS, push notifications, voice</div>
+        </div>
+        <div class="svc" data-name="appstream application streaming desktop remote browser">
+          <div class="svc-top"><span class="svc-name">AppStream 2.0</span></div>
+          <div class="svc-desc">Stream desktop applications to any browser without local installation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 13. MANAGEMENT -->
+    <div class="pillar p-mgmt">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">🎛️</span><span class="pillar-title">Management & Governance</span><span class="pillar-count">8</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="cloudwatch metric alarm log observability monitor dashboard">
+          <div class="svc-top"><span class="svc-name">CloudWatch</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Metrics, logs, alarms and dashboards across all AWS services</div>
+        </div>
+        <div class="svc" data-name="xray trace distributed debug microservices performance">
+          <div class="svc-top"><span class="svc-name">X-Ray</span></div>
+          <div class="svc-desc">Distributed tracing to debug serverless apps and microservices</div>
+        </div>
+        <div class="svc" data-name="organizations multi account govern policy scp billing consolidated">
+          <div class="svc-top"><span class="svc-name">Organizations</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Manage multiple AWS accounts with SCPs and consolidated billing</div>
+        </div>
+        <div class="svc" data-name="config compliance rule change configuration history audit">
+          <div class="svc-top"><span class="svc-name">AWS Config</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Record configuration changes and evaluate compliance against rules</div>
+        </div>
+        <div class="svc" data-name="trusted advisor recommendation optimization cost security performance">
+          <div class="svc-top"><span class="svc-name">Trusted Advisor</span></div>
+          <div class="svc-desc">Automated recommendations for cost, security, performance and limits</div>
+        </div>
+        <div class="svc" data-name="control tower landing zone multi account governance setup">
+          <div class="svc-top"><span class="svc-name">Control Tower</span></div>
+          <div class="svc-desc">Set up a secure, governed multi-account AWS environment from scratch</div>
+        </div>
+        <div class="svc" data-name="service catalog product template approved governance it">
+          <div class="svc-top"><span class="svc-name">Service Catalog</span></div>
+          <div class="svc-desc">IT-approved product catalog for self-service infrastructure provisioning</div>
+        </div>
+        <div class="svc" data-name="health dashboard service status event notification scheduled">
+          <div class="svc-top"><span class="svc-name">Health Dashboard</span></div>
+          <div class="svc-desc">Real-time AWS service status and events affecting your account</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 14. COST -->
+    <div class="pillar p-cost">
+      <div class="pillar-header" onclick="togglePillar(this)">
+        <span class="pillar-icon">💰</span><span class="pillar-title">Cost Management</span><span class="pillar-count">5</span><span class="pillar-toggle">▾</span>
+      </div>
+      <div class="pillar-body">
+        <div class="svc" data-name="cost explorer spending analysis invoice history forecast">
+          <div class="svc-top"><span class="svc-name">Cost Explorer</span><span class="exam-badge">★ EXAM</span></div>
+          <div class="svc-desc">Analyze and visualize historical spend with future cost forecasts</div>
+        </div>
+        <div class="svc" data-name="budgets budget alert threshold spending limit">
+          <div class="svc-top"><span class="svc-name">Budgets</span></div>
+          <div class="svc-desc">Set spending budgets and get alerts before limits are reached</div>
+        </div>
+        <div class="svc" data-name="savings plans reserved instance discount commitment">
+          <div class="svc-top"><span class="svc-name">Savings Plans</span></div>
+          <div class="svc-desc">Save up to 72% by committing to a minimum usage for 1–3 years</div>
+        </div>
+        <div class="svc" data-name="spot instance cheap price interruptible unused capacity ec2">
+          <div class="svc-top"><span class="svc-name">Spot Instances</span></div>
+          <div class="svc-desc">EC2 up to 90% cheaper using AWS spare unused capacity</div>
+        </div>
+        <div class="svc" data-name="cost allocation tag label department project team client">
+          <div class="svc-top"><span class="svc-name">Cost Allocation Tags</span></div>
+          <div class="svc-desc">Tag resources to break down costs by project, team or client</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="no-results" id="noResults">No services found for "<span id="searchTerm"></span>"</div>
+
+  <div class="section-divider">
+    <span class="section-divider-label">Physical Foundation — the infrastructure beneath all of AWS</span>
+  </div>
+
+  <div class="foundation-grid">
+    <div class="found-card">
+      <div class="found-header" style="color:var(--c15)">🌍 Regions (34+)</div>
+      <div class="found-body">
+        <div class="found-item">Fully independent geographic zones worldwide</div>
+        <div class="found-item">Your data never leaves the region without permission</div>
+        <div class="found-item">e.g. us-east-1 (Virginia), eu-west-1 (Ireland)</div>
+        <div class="found-item">Each region has 2–6 Availability Zones</div>
+        <div class="found-item">Some regulations require a specific region (GDPR)</div>
+      </div>
+    </div>
+    <div class="found-card">
+      <div class="found-header" style="color:var(--c15)">🏢 Availability Zones (AZs)</div>
+      <div class="found-body">
+        <div class="found-item">Physically separate datacenters within a region</div>
+        <div class="found-item">Connected via private low-latency fiber (&lt;1ms)</div>
+        <div class="found-item">If one AZ fails, the others stay fully active</div>
+        <div class="found-item">Multi-AZ deployment = High Availability</div>
+        <div class="found-item">e.g. us-east-1a, us-east-1b, us-east-1c</div>
+      </div>
+    </div>
+    <div class="found-card">
+      <div class="found-header" style="color:var(--c15)">🔵 Edge Locations (400+)</div>
+      <div class="found-body">
+        <div class="found-item">Global points of presence for low latency delivery</div>
+        <div class="found-item">Used by CloudFront (CDN) and Route 53</div>
+        <div class="found-item">Located in cities with no AWS Region</div>
+        <div class="found-item">Also serve WAF, Lambda@Edge and Shield</div>
+        <div class="found-item">Bring content physically closer to end users</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-title">Service Types</div>
+    <div class="legend-grid">
+      <div class="legend-item"><div class="ldot" style="background:rgba(245,158,11,0.6)"></div>Serverless (no infra to manage)</div>
+      <div class="legend-item"><div class="ldot" style="background:rgba(52,211,153,0.6)"></div>VM (Virtual Machine)</div>
+      <div class="legend-item"><div class="ldot" style="background:rgba(129,140,248,0.6)"></div>Container (Docker/K8s)</div>
+      <div class="legend-item"><div class="ldot" style="background:rgba(96,165,250,0.6)"></div>Managed Service</div>
+      <div class="legend-item"><div class="ldot" style="background:rgba(236,72,153,0.6)"></div>Bare Metal (physical hardware)</div>
+      <div class="legend-item"><div class="ldot" style="background:rgba(245,158,11,0.3);border:1px solid rgba(245,158,11,0.5)"></div>★ EXAM = key topic for SAA-C03</div>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePillar(h){h.closest('.pillar').classList.toggle('collapsed');}
+const si=document.getElementById('searchInput'),sh=document.getElementById('searchHint'),nr=document.getElementById('noResults'),st=document.getElementById('searchTerm');
+si.addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  if(!q){sh.textContent='SEARCH';document.querySelectorAll('.pillar').forEach(p=>{p.classList.remove('hidden','collapsed');p.querySelectorAll('.svc').forEach(s=>s.classList.remove('highlight'));});nr.style.display='none';return;}
+  sh.textContent=q.length+' chars';let tot=0;
+  document.querySelectorAll('.pillar').forEach(p=>{
+    let m=0;p.querySelectorAll('.svc').forEach(s=>{
+      const ok=(s.getAttribute('data-name')||'').includes(q)||(s.querySelector('.svc-name')?.textContent||'').toLowerCase().includes(q)||(s.querySelector('.svc-desc')?.textContent||'').toLowerCase().includes(q);
+      s.classList.toggle('highlight',ok);if(ok)m++;
+    });
+    tot+=m;p.classList.toggle('hidden',m===0);if(m>0)p.classList.remove('collapsed');
+  });
+  nr.style.display=tot===0?'block':'none';if(tot===0)st.textContent=q;
+});
+</script>
+<a class="watermark" href="https://www.linkedin.com/in/leoartco" target="_blank"><span class="watermark-icon">💼</span><div class="watermark-text"><span class="watermark-name">Leonardo Contreras</span><span class="watermark-url">linkedin.com/in/leoartco</span></div></a>
+<div class="lang-switcher">
+  <span class="lang-btn active">EN</span>
+  <span class="lang-divider">|</span>
+  <a class="lang-btn inactive" href="aws-complete-tree.html">ES</a>
+</div>
+</body>
+</html>
